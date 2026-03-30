@@ -151,6 +151,10 @@ async def root():
 @api_router.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     try:
+        # Validate message is not empty
+        if not request.message or not request.message.strip():
+            raise HTTPException(status_code=422, detail="Message cannot be empty")
+        
         api_key = os.environ.get('EMERGENT_LLM_KEY')
         if not api_key:
             raise HTTPException(status_code=500, detail="LLM API key not configured")
