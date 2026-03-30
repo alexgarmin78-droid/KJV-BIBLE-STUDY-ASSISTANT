@@ -12,15 +12,23 @@ class KJVBibleAPITester:
         self.tests_passed = 0
         self.conversation_id = None
         self.message_id = None
+        self.session_token = "test_session_1774872240886"  # From MongoDB setup
+        self.user_id = "test-user-1774872240886"
 
-    def run_test(self, name, method, endpoint, expected_status, data=None, timeout=30):
+    def run_test(self, name, method, endpoint, expected_status, data=None, timeout=30, with_auth=False):
         """Run a single API test"""
         url = f"{self.api_url}/{endpoint}" if not endpoint.startswith('http') else endpoint
         headers = {'Content-Type': 'application/json'}
+        
+        # Add auth header if requested
+        if with_auth and self.session_token:
+            headers['Authorization'] = f'Bearer {self.session_token}'
 
         self.tests_run += 1
         print(f"\n🔍 Testing {name}...")
         print(f"   URL: {url}")
+        if with_auth:
+            print(f"   Auth: Bearer {self.session_token[:20]}...")
         
         try:
             if method == 'GET':
@@ -59,10 +67,32 @@ class KJVBibleAPITester:
         """Test root API endpoint"""
         return self.run_test("Root API Endpoint", "GET", "", 200)
 
-    def test_chat_new_conversation(self):
-        """Test creating a new conversation with chat"""
+    def test_auth_me_without_token(self):
+        """Test /auth/me without authentication - should fail"""
+        return self.run_test("Auth Me - No Token", "GET", "auth/me", 401)
+
+    def test_auth_me_with_token(self):
+        """Test /auth/me with valid session token"""
+        return self.run_test("Auth Me - With Token", "GET", "auth/me", 200, with_auth=True)
+
+    def test_auth_session_invalid(self):
+        """Test /auth/session with invalid session_id"""
+        return self.run_test(
+            "Auth Session - Invalid",
+            "POST",
+            "auth/session",
+            401,
+            data={"session_id": "invalid_session_id"}
+        )
+
+    def test_auth_logout(self):
+        """Test logout endpoint"""
+        return self.run_test("Auth Logout", "POST", "auth/logout", 200, with_auth=True)
+
+    def test_chat_new_conversation_anonymous(self):
+        """Test creating a new conversation without authentication"""
         success, response = self.run_test(
-            "Chat - New Conversation",
+            "Chat - New Conversation (Anonymous)",
             "POST",
             "chat",
             200,
@@ -73,9 +103,30 @@ class KJVBibleAPITester:
         )
         
         if success and 'conversation_id' in response:
+            print(f"   Created anonymous conversation: {response['conversation_id']}")
+            # Wait a bit for AI response to complete
+            time.sleep(2)
+            
+        return success
+
+    def test_chat_new_conversation_authenticated(self):
+        """Test creating a new conversation with authentication"""
+        success, response = self.run_test(
+            "Chat - New Conversation (Authenticated)",
+            "POST",
+            "chat",
+            200,
+            data={
+                "message": "What does Romans 8:28 teach us?"
+            },
+            timeout=60,  # AI responses can take time
+            with_auth=True
+        )
+        
+        if success and 'conversation_id' in response:
             self.conversation_id = response['conversation_id']
             self.message_id = response.get('message', {}).get('id')
-            print(f"   Created conversation: {self.conversation_id}")
+            print(f"   Created authenticated conversation: {self.conversation_id}")
             print(f"   Message ID: {self.message_id}")
             
             # Wait a bit for AI response to complete
@@ -98,12 +149,17 @@ class KJVBibleAPITester:
                 "conversation_id": self.conversation_id,
                 "message": "Can you explain more about grace?"
             },
-            timeout=60
+            timeout=60,
+            with_auth=True
         )[0]
 
-    def test_get_conversations(self):
-        """Test getting all conversations"""
-        return self.run_test("Get All Conversations", "GET", "conversations", 200)[0]
+    def test_get_conversations_anonymous(self):
+        """Test getting conversations without authentication"""
+        return self.run_test("Get Conversations (Anonymous)", "GET", "conversations", 200)[0]
+
+    def test_get_conversations_authenticated(self):
+        """Test getting conversations with authentication"""
+        return self.run_test("Get Conversations (Authenticated)", "GET", "conversations", 200, with_auth=True)[0]
 
     def test_get_specific_conversation(self):
         """Test getting a specific conversation"""
@@ -115,7 +171,8 @@ class KJVBibleAPITester:
             "Get Specific Conversation",
             "GET",
             f"conversations/{self.conversation_id}",
-            200
+            200,
+            with_auth=True
         )[0]
 
     def test_toggle_favorite(self):
@@ -132,12 +189,13 @@ class KJVBibleAPITester:
             data={
                 "conversation_id": self.conversation_id,
                 "message_id": self.message_id
-            }
+            },
+            with_auth=True
         )[0]
 
     def test_get_favorites(self):
         """Test getting all favorite messages"""
-        return self.run_test("Get Favorites", "GET", "favorites", 200)[0]
+        return self.run_test("Get Favorites", "GET", "favorites", 200, with_auth=True)[0]
 
     def test_update_conversation_title(self):
         """Test updating conversation title"""
@@ -150,7 +208,8 @@ class KJVBibleAPITester:
             "PUT",
             f"conversations/{self.conversation_id}/title",
             200,
-            data={"title": "Test Bible Study Session"}
+            data={"title": "Test Bible Study Session"},
+            with_auth=True
         )[0]
 
     def test_delete_conversation(self):
@@ -163,7 +222,8 @@ class KJVBibleAPITester:
             "Delete Conversation",
             "DELETE",
             f"conversations/{self.conversation_id}",
-            200
+            200,
+            with_auth=True
         )[0]
 
     def test_error_handling(self):
@@ -199,12 +259,20 @@ def main():
     # Basic connectivity
     test_results.append(tester.test_root_endpoint())
     
-    # Chat functionality
-    test_results.append(tester.test_chat_new_conversation())
+    # Auth functionality
+    test_results.append(tester.test_auth_me_without_token())
+    test_results.append(tester.test_auth_me_with_token())
+    test_results.append(tester.test_auth_session_invalid())
+    test_results.append(tester.test_auth_logout())
+    
+    # Chat functionality - both anonymous and authenticated
+    test_results.append(tester.test_chat_new_conversation_anonymous())
+    test_results.append(tester.test_chat_new_conversation_authenticated())
     test_results.append(tester.test_chat_existing_conversation())
     
-    # Conversation management
-    test_results.append(tester.test_get_conversations())
+    # Conversation management - test user scoping
+    test_results.append(tester.test_get_conversations_anonymous())
+    test_results.append(tester.test_get_conversations_authenticated())
     test_results.append(tester.test_get_specific_conversation())
     test_results.append(tester.test_update_conversation_title())
     
