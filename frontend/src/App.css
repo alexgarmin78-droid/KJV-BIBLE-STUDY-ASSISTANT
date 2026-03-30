@@ -1,34 +1,41 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* App-specific styles */
+.message-content p {
+  margin-bottom: 1rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.message-content p:last-child {
+  margin-bottom: 0;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+/* Format scripture quotes in AI responses */
+.message-content blockquote,
+.message-content .scripture {
+  border-left: 2px solid var(--secondary);
+  padding-left: 1rem;
+  margin: 1rem 0;
+  font-style: italic;
+  background-color: rgba(244, 239, 230, 0.5);
+  padding: 1rem;
+  border-radius: 0 0.25rem 0.25rem 0;
+  color: var(--primary);
+  font-family: 'Lora', Georgia, serif;
 }
 
-.App-link {
-    color: #61dafb;
+/* Bold scripture references */
+.message-content strong {
+  color: var(--primary);
+  font-weight: 600;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+/* Empty state image */
+.empty-state-image {
+  max-width: 320px;
+  border-radius: 0.5rem;
+  opacity: 0.9;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Toast customization */
+[data-sonner-toast] {
+  font-family: 'Inter', sans-serif !important;
 }
