@@ -1,0 +1,101 @@
+{
+  "theme": "light",
+  "archetype": "1 (Organic & Earthy / Traditional Light)",
+  "vibe": "Reverent, scholarly, elegant, authoritative. Mimics an antique King James Bible reading experience with modern digital affordances.",
+  "colors": {
+    "background": "#F9F6F0",
+    "surface": "#FFFFFF",
+    "surface_alt": "#F4EFE6",
+    "primary": "#722F37",
+    "primary_hover": "#58181F",
+    "secondary": "#D4AF37",
+    "secondary_hover": "#C5A059",
+    "text_primary": "#1A1A1A",
+    "text_secondary": "#5C5C5C",
+    "border": "#E5D9C5",
+    "ring": "#D4AF37"
+  },
+  "typography": {
+    "headings": "Cormorant Garamond",
+    "body_scripture": "Lora",
+    "body_ui": "Inter",
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl tracking-tight font-headings font-bold text-primary",
+      "h2": "text-2xl sm:text-3xl font-headings font-semibold text-text_primary",
+      "h3": "text-xl font-headings font-medium text-text_primary",
+      "body": "text-base font-body_ui text-text_primary leading-relaxed",
+      "scripture": "text-lg md:text-xl font-body_scripture text-text_primary leading-loose",
+      "small": "text-sm font-body_ui text-text_secondary uppercase tracking-[0.1em]"
+    }
+  },
+  "layout": {
+    "container": "flex h-screen w-full bg-background overflow-hidden",
+    "sidebar": "w-full md:w-[320px] flex-shrink-0 border-r border-border bg-surface flex flex-col transition-all",
+    "main_chat": "flex-1 flex flex-col relative h-full max-w-5xl mx-auto",
+    "spacing": "p-6 md:p-8 lg:p-12",
+    "radius": "rounded-sm"
+  },
+  "components": {
+    "sidebar": {
+      "style": "bg-surface border-r border-border flex flex-col h-full",
+      "header": "p-6 border-b border-border flex items-center justify-between",
+      "new_chat_btn": "w-full bg-primary text-white hover:bg-primary_hover rounded-sm py-3 px-4 font-body_ui flex items-center justify-center gap-2 transition-colors",
+      "item": "flex items-center gap-3 p-3 rounded-sm hover:bg-surface_alt cursor-pointer text-sm font-body_ui transition-colors text-text_secondary hover:text-text_primary",
+      "item_active": "bg-surface_alt text-primary font-medium"
+    },
+    "chat_message_user": {
+      "container": "w-full bg-surface border-b border-border py-8 px-6 md:px-12 flex gap-4 md:gap-6",
+      "avatar": "w-8 h-8 rounded-full bg-surface_alt text-text_secondary flex items-center justify-center font-body_ui text-sm flex-shrink-0 border border-border",
+      "content": "flex-1 font-body_ui text-text_primary leading-relaxed pt-1"
+    },
+    "chat_message_ai": {
+      "container": "w-full bg-background border-b border-border py-8 px-6 md:px-12 flex gap-4 md:gap-6 group",
+      "avatar": "w-8 h-8 rounded-sm bg-primary text-secondary flex items-center justify-center flex-shrink-0",
+      "content": "flex-1 font-body_scripture text-lg text-text_primary leading-loose pt-1",
+      "scripture_quote": "border-l-2 border-secondary pl-4 italic my-4 text-primary bg-surface_alt/50 p-4 rounded-r-sm",
+      "actions": "opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 mt-4"
+    },
+    "input_area": {
+      "wrapper": "p-4 md:p-6 bg-gradient-to-t from-background via-background to-transparent absolute bottom-0 w-full",
+      "container": "relative max-w-3xl mx-auto bg-surface border border-border rounded-sm shadow-[0_4px_24px_rgba(0,0,0,0.04)] overflow-hidden focus-within:ring-1 focus-within:ring-secondary",
+      "textarea": "w-full max-h-48 resize-none bg-transparent p-4 pr-14 font-body_ui text-text_primary placeholder:text-text_secondary outline-none",
+      "submit_btn": "absolute right-2 bottom-2 p-2 bg-primary text-white hover:bg-primary_hover rounded-sm transition-colors disabled:opacity-50"
+    },
+    "buttons": {
+      "primary": "bg-primary text-white hover:bg-primary_hover rounded-sm px-4 py-2 font-medium transition-colors inline-flex items-center gap-2",
+      "ghost": "text-text_secondary hover:text-primary hover:bg-surface_alt rounded-sm px-3 py-1.5 transition-colors inline-flex items-center gap-2 text-sm",
+      "icon": "text-text_secondary hover:text-primary p-2 rounded-sm hover:bg-surface_alt transition-colors"
+    }
+  },
+  "motion": {
+    "hover": "transition-colors duration-200 ease-in-out",
+    "message_enter": "animate-in fade-in slide-in-from-bottom-2 duration-300 ease-out"
+  },
+  "media": {
+    "images": [
+      {
+        "url": "https://images.pexels.com/photos/4372319/pexels-photo-4372319.jpeg",
+        "category": "empty_state",
+        "description": "Warm study desk with open bible, used for welcome screen when chat is empty."
+      },
+      {
+        "url": "https://images.pexels.com/photos/16557322/pexels-photo-16557322.jpeg",
+        "category": "texture",
+        "description": "Antique parchment texture, can be used as a very subtle background blend (opacity 5%) for the main container if desired."
+      }
+    ],
+    "icons_library": "lucide-react"
+  },
+  "instructions_to_main_agent": [
+    "Use Lucide-React icons: BookOpen (logo/brand), Send (input), Copy, Share, Bookmark (or Star) for favorites, Plus (new chat), History, MessageSquare.",
+    "The primary font 'Cormorant Garamond' must be imported via Google Fonts for headings (weight 400, 600, 700).",
+    "The body font 'Lora' must be imported via Google Fonts for AI responses and scripture (weight 400, 400i).",
+    "The UI font 'Inter' must be imported via Google Fonts for standard UI elements like inputs, sidebar, buttons.",
+    "Implement the layout as a full-screen dashboard. Hide sidebar on mobile behind a hamburger menu.",
+    "The chat interface should be edge-to-edge within its container, using alternating backgrounds for user vs AI (editorial style, not bubbles).",
+    "Whenever AI quotes scripture, style it using the `scripture_quote` styling (gold left border, italic, slightly tinted background).",
+    "Strictly follow the color hex codes provided. DO NOT use default Tailwind colors (like blue, teal, purple) anywhere.",
+    "Ensure all buttons, inputs, and interactive elements have appropriate data-testid attributes (e.g., data-testid='new-chat-button', data-testid='chat-input').",
+    "Make the chat input auto-resize its height based on content (up to max-h-48)."
+  ]
+}
